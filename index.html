@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Curso introdutório de inglês com vocabulário, pronúncia e exercícios.">
+  <title>English Start — Inglês do zero</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #172033; background: #f4f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button { font: inherit; }
+    .app { max-width: 1000px; margin: auto; padding: 20px; }
+    header { margin-bottom: 18px; }
+    .brand { font-size: 1.2rem; font-weight: 800; }
+    .brand span, .small { color: #315efb; }
+    .small { font-size: .82rem; }
+    .hero, .lesson, .card, .quiz { background: #fff; border: 1px solid #e3e7ef; border-radius: 18px; padding: 22px; margin: 12px 0; box-shadow: 0 10px 30px #0000000d; }
+    .grid, .wordgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .wordgrid { margin-top: 18px; }
+    .card { cursor: pointer; text-align: left; color: inherit; }
+    .card:hover, .option:hover { border-color: #315efb; }
+    .btn, .audio, .option { border: 0; border-radius: 10px; padding: 11px 14px; margin: 4px; cursor: pointer; font-weight: 700; }
+    .btn { background: #315efb; color: white; }
+    .audio { background: #eef2ff; }
+    .option { display: block; width: 100%; text-align: left; background: #f7f8fc; border: 1px solid #ddd; }
+    .option:disabled { cursor: default; }
+    .correct { background: #e8f7ee !important; }
+    .wrong { background: #ffeaea !important; }
+    .translation { color: #687386; margin: 5px 0; }
+    .word { border: 1px solid #e3e7ef; border-radius: 12px; padding: 14px; }
+    .screen[hidden] { display: none; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    td, th { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #f0f2f7; }
+    .bar { height: 8px; background: #ddd; border-radius: 9px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: #315efb; width: 0; transition: width .2s; }
+    .notice { background: #f1f4ff; padding: 14px; border-radius: 10px; }
+    @media (max-width: 520px) { .app { padding: 12px; } .hero, .lesson { padding: 17px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">English<span>Start</span></div>
+      <div class="small" id="progressText" aria-live="polite">0% concluído</div>
+      <div class="bar" role="progressbar" aria-label="Progresso do curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressBar"></span></div>
+    </header>
+
+    <section id="home" class="screen">
+      <div class="hero">
+        <div class="small">INGLÊS DO ZERO</div>
+        <h1>Aprenda inglês de forma direta e prática.</h1>
+        <p>Ouça, repita, entenda as estruturas e pratique. O curso passa pelo alfabeto, primeiras frases, pronomes, verbo <b>to be</b>, perguntas, verbos e auxiliares.</p>
+        <button class="btn" id="startButton">Começar</button>
+      </div>
+      <h2>Aulas</h2>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="lessonScreen" class="screen" hidden>
+      <button class="btn" id="backButton">← Aulas</button>
+      <div id="content"></div>
+    </section>
+  </main>
+
+  <script>
+    const lessons = [
+      { title: 'Alfabeto e pronúncia', description: 'Reconheça as letras e seus nomes em inglês.', words: [['A','ei'],['B','bi'],['C','ci'],['D','di'],['E','i'],['F','éf'],['G','dji'],['H','eitch'],['I','ai'],['J','djei'],['K','kei'],['L','él'],['M','ém'],['N','én'],['O','ou'],['P','pi'],['Q','kiu'],['R','ar'],['S','és'],['T','ti'],['U','iu'],['V','vi'],['W','dâbliu'],['X','éks'],['Y','uai'],['Z','zi']], quiz: { question: 'Qual letra é pronunciada como “ei”?', options: ['A','B','E','D'], answer: 0 } },
+      { title: 'Primeiras palavras', description: 'Cumprimentos e expressões essenciais.', words: [['Hello','Olá'],['Hi','Oi'],['Good morning','Bom dia'],['Good afternoon','Boa tarde'],['Good evening','Boa noite'],['Goodbye','Tchau'],['Please','Por favor'],['Thank you','Obrigado(a)'],['Sorry','Desculpa'],['Yes','Sim'],['No','Não'],['Maybe','Talvez']], quiz: { question: 'Como dizer “Obrigado(a)”?', options: ['Sorry','Please','Thank you','Goodbye'], answer: 2 } },
+      { title: 'Pronomes pessoais', description: 'Quem está fazendo a ação?', words: [['I','eu'],['You','você/vocês'],['He','ele'],['She','ela'],['It','coisa ou animal'],['We','nós'],['They','eles/elas']], quiz: { question: 'Qual pronome significa “nós”?', options: ['They','We','He','You'], answer: 1 } },
+      { title: 'To be — ser e estar', description: 'Uma das estruturas mais importantes.', words: [['I am','Eu sou/estou'],['You are','Você é/está'],['He is','Ele é/está'],['She is','Ela é/está'],['We are','Nós somos/estamos'],['They are','Eles são/estão']], quiz: { question: 'Complete: “She ___ here.”', options: ['are','am','is','be'], answer: 2 } },
+      { title: 'To be — negativas', description: 'Como dizer que algo não é ou não está.', words: [['I am not','Eu não sou/estou'],["You aren’t",'Você não é/está'],["He isn’t",'Ele não é/está'],["She isn’t",'Ela não é/está'],["We aren’t",'Nós não somos/estamos'],["They aren’t",'Eles não são/estão']], quiz: { question: 'Qual é a negativa de “He is”?', options: ["He aren’t","He isn’t","He am not","He don’t"], answer: 1 } },
+      { title: 'Perguntas com to be', description: 'Transforme frases em perguntas.', words: [['Are you ready?','Você está pronto(a)?'],['Are you okay?','Você está bem?'],['Is he here?','Ele está aqui?'],['Is she ready?','Ela está pronta?']], quiz: { question: 'Como perguntar “Você está bem?”', options: ['Is you okay?','Are you okay?','You are okay?','Am you okay?'], answer: 1 } },
+      { title: 'Verbos comuns', description: 'Comece a montar frases com ações.', words: [['eat','comer'],['drink','beber'],['go','ir'],['come','vir'],['work','trabalhar'],['study','estudar'],['like','gostar'],['want','querer'],['need','precisar'],['live','morar/viver']], quiz: { question: 'O que significa “study”?', options: ['trabalhar','comer','estudar','morar'], answer: 2 } },
+      { title: 'Auxiliares e can', description: 'Capacidade, pedidos e estrutura.', words: [['can','poder/conseguir'],['I can swim.','Eu sei/consigo nadar.'],['I can help.','Eu posso ajudar.'],['Can you help?','Você pode ajudar?'],["I can't swim.",'Eu não sei/consigo nadar.']], quiz: { question: 'Como dizer “Eu posso ajudar”?', options: ['I can help.','I am help.','I help can.','Can I helping.'], answer: 0 } },
+      { title: 'Números e idade', description: 'Fale números e diga sua idade.', words: [['one','um'],['two','dois'],['three','três'],['ten','dez'],['twenty','vinte'],['How old are you?','Quantos anos você tem?'],['I am 20.','Eu tenho 20 anos.']], quiz: { question: 'Como dizer “Eu tenho 18 anos”?', options: ['I have 18.','I am 18.','I got 18 years.','I be 18.'], answer: 1 } },
+      { title: 'Montando frases', description: 'Sujeito + verbo + complemento.', words: [['I study English.','Eu estudo inglês.'],['I like music.','Eu gosto de música.'],['I want water.','Eu quero água.'],['We live here.','Nós moramos aqui.'],['They work here.','Eles trabalham aqui.']], quiz: { question: 'Como dizer “Eu estudo inglês”?', options: ['I English study.','Study I English.','I study English.','I am study English.'], answer: 2 } },
+      { title: 'Perguntas essenciais', description: 'What, where, who, when, why e how.', words: [['What','o quê/qual'],['Where','onde'],['Who','quem'],['When','quando'],['Why','por quê'],['How','como'],['What is this?','O que é isto?'],['Where are you?','Onde você está?']], quiz: { question: 'Qual palavra significa “onde”?', options: ['Who','Why','Where','When'], answer: 2 } },
+      { title: 'Mini diálogo', description: 'Combine o que você aprendeu.', words: [['Hi! How are you?','Oi! Como você está?'],["I'm good, thank you.",'Estou bem, obrigado(a).'],["What's your name?",'Qual é o seu nome?'],['My name is Alex.','Meu nome é Alex.'],['Where are you from?','De onde você é?'],["I'm from Brazil.",'Eu sou do Brasil.'],['Nice to meet you.','Prazer em conhecer você.']], quiz: { question: 'Como responder “Where are you from?” dizendo que é do Brasil?', options: ['I have Brazil.','I am Brazil.',"I'm from Brazil.",'I from Brazil.'], answer: 2 } }
+    ];
+
+    const storageKey = 'englishStartDone';
+    const elements = {
+      home: document.getElementById('home'), lessonScreen: document.getElementById('lessonScreen'),
+      grid: document.getElementById('grid'), content: document.getElementById('content'),
+      progressText: document.getElementById('progressText'), progressBar: document.getElementById('progressBar'),
+      progressTrack: document.querySelector('[role="progressbar"]')
+    };
+    let completed = loadProgress();
+    let currentLesson = 0;
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        return Array.isArray(saved) ? saved.filter(index => Number.isInteger(index) && index >= 0 && index < lessons.length) : [];
+      } catch { return []; }
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(storageKey, JSON.stringify(completed)); } catch { /* O curso continua funcionando sem armazenamento local. */ }
+    }
+
+    function speak(text, language) {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('feedback').textContent = 'Este navegador não oferece áudio de fala.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language;
+      utterance.rate = language === 'en-US' ? 0.88 : 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function audioButtons(english, portuguese) {
+      const englishButton = document.createElement('button');
+      englishButton.className = 'audio'; englishButton.type = 'button'; englishButton.textContent = '🔊 Inglês';
+      englishButton.addEventListener('click', () => speak(english, 'en-US'));
+      const portugueseButton = document.createElement('button');
+      portugueseButton.className = 'audio'; portugueseButton.type = 'button'; portugueseButton.textContent = '🔊 Português';
+      portugueseButton.addEventListener('click', () => speak(portuguese, 'pt-BR'));
+      return [englishButton, portugueseButton];
+    }
+
+    function updateProgress() {
+      const percent = Math.round(completed.length / lessons.length * 100);
+      elements.progressText.textContent = `${percent}% concluído`;
+      elements.progressBar.style.width = `${percent}%`;
+      elements.progressTrack.setAttribute('aria-valuenow', String(percent));
+    }
+
+    function renderHome() {
+      elements.grid.replaceChildren();
+      lessons.forEach((lesson, index) => {
+        const card = document.createElement('button');
+        card.type = 'button'; card.className = 'card';
+        const label = document.createElement('div'); label.className = 'small';
+        label.textContent = `AULA ${index + 1}${completed.includes(index) ? ' ✓ Concluída' : ''}`;
+        const title = document.createElement('h3'); title.textContent = lesson.title;
+        const description = document.createElement('p'); description.textContent = lesson.description;
+        card.append(label, title, description);
+        card.addEventListener('click', () => openLesson(index));
+        elements.grid.append(card);
+      });
+      updateProgress();
+    }
+
+    function openLesson(index) {
+      currentLesson = index;
+      elements.home.hidden = true;
+      elements.lessonScreen.hidden = false;
+      const lesson = lessons[index];
+      const article = document.createElement('article'); article.className = 'lesson';
+      const label = document.createElement('div'); label.className = 'small'; label.textContent = `AULA ${index + 1} DE ${lessons.length}`;
+      const title = document.createElement('h1'); title.textContent = lesson.title;
+      const description = document.createElement('p'); description.textContent = lesson.description;
+      const notice = document.createElement('div'); notice.className = 'notice';
+      notice.textContent = 'Aprenda o significado, ouça os exemplos e repita em voz alta.';
+      article.append(label, title, description, notice);
+
+      if (lesson.words.length) {
+        const wordGrid = document.createElement('div'); wordGrid.className = 'wordgrid';
+        lesson.words.forEach(([english, portuguese]) => {
+          const word = document.createElement('div'); word.className = 'word';
+          const term = document.createElement('b'); term.textContent = english;
+          const translation = document.createElement('div'); translation.className = 'translation'; translation.textContent = portuguese;
+          word.append(term, translation, ...audioButtons(english, portuguese)); wordGrid.append(word);
+        });
+        article.append(wordGrid);
+      }
+
+      const quiz = document.createElement('section'); quiz.className = 'quiz';
+      const quizLabel = document.createElement('div'); quizLabel.className = 'small'; quizLabel.textContent = 'PRATIQUE';
+      const question = document.createElement('h2'); question.textContent = lesson.quiz.question;
+      const options = document.createElement('div');
+      const feedback = document.createElement('div'); feedback.id = 'feedback'; feedback.setAttribute('aria-live', 'polite');
+      const next = document.createElement('div');
+      lesson.quiz.options.forEach((option, optionIndex) => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'option'; button.textContent = option;
+        button.addEventListener('click', () => answer(optionIndex, lesson, options, feedback, next));
+        options.append(button);
+      });
+      quiz.append(quizLabel, question, options, feedback, next);
+      article.append(quiz);
+      elements.content.replaceChildren(article);
+      window.scrollTo(0, 0);
+    }
+
+    function answer(selected, lesson, options, feedback, next) {
+      const correct = selected === lesson.quiz.answer;
+      const buttons = [...options.querySelectorAll('button')];
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === lesson.quiz.answer) button.classList.add('correct');
+      });
+      if (!correct) buttons[selected].classList.add('wrong');
+      feedback.textContent = correct ? '✓ Correto!' : `✗ A resposta correta é: ${lesson.quiz.options[lesson.quiz.answer]}`;
+
+      if (!completed.includes(currentLesson)) {
+        completed.push(currentLesson);
+        saveProgress();
+      }
+      const nextButton = document.createElement('button'); nextButton.type = 'button'; nextButton.className = 'btn';
+      if (currentLesson < lessons.length - 1) {
+        nextButton.textContent = 'Próxima aula →';
+        nextButton.addEventListener('click', () => openLesson(currentLesson + 1));
+      } else {
+        nextButton.textContent = 'Concluir';
+        nextButton.addEventListener('click', showHome);
+      }
+      next.replaceChildren(nextButton);
+      updateProgress();
+    }
+
+    function showHome() {
+      elements.lessonScreen.hidden = true;
+      elements.home.hidden = false;
+      renderHome();
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('startButton').addEventListener('click', () => openLesson(0));
+    document.getElementById('backButton').addEventListener('click', showHome);
+    renderHome();
+  </script>
+</body>
+</html>
